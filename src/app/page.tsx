@@ -1,58 +1,58 @@
-"use client"
-import { useState } from "react"
-import { QrReader } from "react-qr-reader"
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { List, QrCode, Users } from "lucide-react";
+import Link from "next/link";
 
-type Attendee = {
-  id: number
-  name: string
-  qrCode: string
-  attended: boolean
-}
-
-export default function AttendancePage() {
-  const [attendees, setAttendees] = useState<Attendee[]>([
-    { id: 1, name: "Juani", qrCode: "abc123", attended: false },
-    { id: 2, name: "Lola", qrCode: "xyz789", attended: false },
-    { id: 3, name: "Mauro", qrCode: "qr456", attended: false },
-  ])
-
-  const handleScan = (result: string | null) => {
-    if (!result) return
-
-    setAttendees(prev =>
-      prev.map(a =>
-        a.qrCode === result ? { ...a, attended: true } : a
-      )
-    )
-  }
+export default function HomePage() {
+  const items = [
+    {
+      href: "/qr",
+      icon: QrCode,
+      title: "Escanear QR",
+      desc: "Acceso rápido al lector de códigos",
+    },
+    {
+      href: "/list",
+      icon: List,
+      title: "Lista de Asistentes",
+      desc: "Ver, buscar y filtrar los grupos",
+    },
+    {
+      href: "/mesas",
+      icon: Users,
+      title: "Mapa de Mesas",
+      desc: "Organización por mesa y familias asignadas",
+    },
+  ];
 
   return (
-    <div className="p-6 space-y-6">
-      <h1 className="text-xl font-bold">Control de Asistencias</h1>
+    <main className="max-w-7xl mx-auto p-8">
+      <h1 className="text-3xl font-bold mb-10">Panel Principal</h1>
 
-      {/* Scanner */}
-      <div className="w-64 h-64 mx-auto">
-        <QrReader
-          onResult={(result, error) => {
-            if (!!result) handleScan(result.getText())
-            if (!!error) console.warn(error)
-          }}
-          constraints={{ facingMode: "environment" }}
-        />
-      </div>
-
-      {/* Lista */}
-      <ul className="space-y-2">
-        {attendees.map(a => (
-          <li
-            key={a.id}
-            className={`p-2 border rounded ${a.attended ? "line-through text-gray-500" : ""
-              }`}
-          >
-            {a.name}
-          </li>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {items.map((item) => (
+          <Link key={item.href} href={item.href}>
+            <Card className="hover:shadow-lg transition-shadow cursor-pointer h-full">
+              <CardHeader>
+                <CardTitle className="flex items-center text-lg">
+                  <item.icon className="size-5 mr-2" />
+                  {item.title}
+                </CardTitle>
+                <CardDescription>{item.desc}</CardDescription>
+              </CardHeader>
+              <CardFooter>
+                <Button className="cursor-pointer">Acceder</Button>
+              </CardFooter>
+            </Card>
+          </Link>
         ))}
-      </ul>
-    </div>
-  )
+      </div>
+    </main>
+  );
 }
